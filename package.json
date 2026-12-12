@@ -1,0 +1,37 @@
+{
+  "name": "flex-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:firestore": "firebase emulators:exec --only firestore --project flex-ai12 \"node tests/firestore.rules.test.mjs\""
+  },
+  "dependencies": {
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
+    "lucide-react": "^1.90.0",
+    "mammoth": "^1.13.1",
+    "next": "16.5.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-syntax-highlighter": "^16.1.2",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/react-syntax-highlighter": "^15.5.13",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

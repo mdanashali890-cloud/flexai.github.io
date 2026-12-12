@@ -1,0 +1,33 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: AI_PROVIDER
+    value: groq
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GROQ_API_ENDPOINT
+    value: https://api.groq.com/openai/v1/chat/completions
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GROQ_MODEL
+    value: openai/gpt-oss-20b
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: GROQ_API_KEY
+    secret: flex-ai-groq-api-key
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: FREE_DAILY_MESSAGE_LIMIT
+    value: "20"
+    availability:
+      - BUILD
+      - RUNTIME

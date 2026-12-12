@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+import { FormEvent, useState } from "react";
+import { firebaseErrorMessage, sendFirebaseResetEmail } from "@/lib/firebase/auth";
+import { Logo } from "@/components/logo";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    try {
+      await sendFirebaseResetEmail(email);
+      setMessage("If that account exists, a reset link has been sent.");
+    } catch (caught) {
+      setError(firebaseErrorMessage(caught));
+    }
+  }
+
+  return (
+    <main className="grid min-h-screen place-items-center bg-[#05070d] px-5 text-slate-100">
+      <div className="w-full max-w-md">
+        <div className="mb-10 flex justify-center"><Logo /></div>
+        <div className="auth-card">
+          <h1 className="text-2xl font-semibold text-white">Reset your password</h1>
+          <p className="mt-2 text-sm text-slate-400">We’ll email you a secure reset link.</p>
+          <form onSubmit={submit} className="mt-7 space-y-4">
+            <label className="block text-sm text-slate-300">Email
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="auth-input mt-2" />
+            </label>
+            {message && <p className="rounded-lg bg-cyan-400/10 p-3 text-sm text-cyan-200">{message}</p>}
+            {error && <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
+            <button className="button-primary w-full justify-center py-3">Send reset link</button>
+          </form>
+          <Link href="/login" className="mt-6 block text-center text-sm text-slate-500 hover:text-white">Back to sign in</Link>
+        </div>
+      </div>
+    </main>
+  );
+}

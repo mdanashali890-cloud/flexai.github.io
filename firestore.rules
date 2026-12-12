@@ -1,0 +1,159 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'photoURL',
+          'preferredLanguage',
+          'createdAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.photoURL is string
+        && request.resource.data.preferredLanguage is string
+        && request.resource.data.createdAt is timestamp;
+
+      allow read: if isOwner(userId);
+
+      allow update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'photoURL',
+          'preferredLanguage',
+          'createdAt'
+        ])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.photoURL is string
+        && request.resource.data.preferredLanguage is string;
+
+      allow delete: if false;
+    }
+
+    match /user_settings/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'theme',
+          'themeMode',
+          'themePreset',
+          'language',
+          'defaultProvider',
+          'defaultModel',
+          'voiceEnabled',
+          'memoryEnabled',
+          'memoryEntries',
+          'personalization',
+          'preferences'
+        ])
+        && request.resource.data.theme in ['dark', 'light']
+        && request.resource.data.themeMode in ['dark', 'light', 'system']
+        && request.resource.data.themePreset in ['midnight', 'warm', 'ocean', 'aurora', 'light', 'system']
+        && request.resource.data.language is string
+        && request.resource.data.language.size() <= 40
+        && request.resource.data.defaultProvider in ['groq', 'openrouter', 'nvidia', 'ollama']
+        && request.resource.data.defaultModel is string
+        && request.resource.data.defaultModel.size() <= 128
+        && request.resource.data.voiceEnabled is bool
+        && request.resource.data.memoryEnabled is bool
+        && request.resource.data.memoryEntries is list
+        && request.resource.data.memoryEntries.size() <= 100
+        && request.resource.data.personalization is map
+        && request.resource.data.preferences is map;
+
+      allow delete: if false;
+    }
+
+    match /usage_limits/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    match /conversations/{conversationId} {
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly([
+          'conversationId',
+          'userId',
+          'title',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.conversationId == conversationId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 52
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+
+      allow read: if isOwner(resource.data.userId);
+
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.conversationId == resource.data.conversationId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['title', 'updatedAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 52
+        && request.resource.data.updatedAt is timestamp;
+
+      allow delete: if isOwner(resource.data.userId);
+
+      match /messages/{messageId} {
+        allow read: if isOwner(
+          get(/databases/$(database)/documents/conversations/$(conversationId))
+            .data.userId
+        );
+
+        allow create: if isOwner(
+          get(/databases/$(database)/documents/conversations/$(conversationId))
+            .data.userId
+        )
+          && request.resource.data.keys().hasOnly([
+            'role',
+            'content',
+              'createdAt',
+              'model',
+                'provider',
+                'attachments'
+          ])
+          && request.resource.data.role == 'user'
+          && request.resource.data.content is string
+          && request.resource.data.content.size() <= 12000
+          && (!('model' in request.resource.data)
+            || (request.resource.data.model is string
+              && request.resource.data.model.size() <= 128))
+          && (!('provider' in request.resource.data)
+            || (request.resource.data.provider is string
+              && request.resource.data.provider.size() <= 32))
+          && (!('attachments' in request.resource.data)
+            || (request.resource.data.attachments is list
+              && request.resource.data.attachments.size() <= 5))
+          && request.resource.data.createdAt is timestamp;
+
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

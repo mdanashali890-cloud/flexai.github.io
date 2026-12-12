@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validAttachment() {
+      return request.resource.size <= 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('application/pdf')
+          || request.resource.contentType.matches('text/plain')
+          || request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+          || request.resource.contentType.matches('image/png')
+          || request.resource.contentType.matches('image/jpeg')
+          || request.resource.contentType.matches('image/webp')
+        );
+    }
+
+    match /users/{uid}/attachments/{conversationId}/{fileName} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validAttachment();
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/avatars/{fileName} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp)');
+      allow delete: if isOwner(uid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
