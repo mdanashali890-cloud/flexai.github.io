@@ -70,7 +70,7 @@ service cloud.firestore {
         && request.resource.data.themePreset in ['midnight', 'warm', 'ocean', 'aurora', 'light', 'system']
         && request.resource.data.language is string
         && request.resource.data.language.size() <= 40
-        && request.resource.data.defaultProvider in ['groq', 'openrouter', 'nvidia', 'ollama']
+        && request.resource.data.defaultProvider in ['groq', 'nvidia']
         && request.resource.data.defaultModel is string
         && request.resource.data.defaultModel.size() <= 128
         && request.resource.data.voiceEnabled is bool
@@ -84,6 +84,11 @@ service cloud.firestore {
     }
 
     match /usage_limits/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update, delete: if false;
+    }
+
+    match /subscriptions/{userId} {
       allow read: if isOwner(userId);
       allow create, update, delete: if false;
     }

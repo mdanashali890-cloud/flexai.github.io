@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 14 * 24 * 60 * 60,
+      maxAge: 55 * 60,
     });
     return response;
   } catch (error) {

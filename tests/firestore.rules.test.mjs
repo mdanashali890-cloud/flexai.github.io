@@ -52,6 +52,20 @@ try {
   }));
   await assertFails(deleteDoc(doc(alice, "users", "alice")));
 
+  const inventoryRef = doc(alice, "users", "alice", "shop_inventory", "item-a");
+  await assertFails(getDoc(inventoryRef));
+  await assertFails(setDoc(inventoryRef, {
+    name: "",
+    quantity: -1,
+    unitPricePaise: 2500,
+  }));
+  await assertFails(getDoc(doc(bob, "users", "alice", "shop_sales", "sale-a")));
+  await assertFails(setDoc(doc(alice, "users", "alice", "shop_expenses", "expense-a"), {
+    description: "Delivery",
+    amountPaise: 12000,
+    createdAt: serverTimestamp(),
+  }));
+
   await assertSucceeds(setDoc(doc(alice, "user_settings", "alice"), {
     theme: "dark",
     themeMode: "dark",
@@ -80,6 +94,11 @@ try {
   }));
   await assertSucceeds(getDoc(doc(alice, "usage_limits", "alice")));
   await assertFails(getDoc(doc(bob, "usage_limits", "alice")));
+  await assertSucceeds(getDoc(doc(alice, "subscriptions", "alice")));
+  await assertFails(getDoc(doc(bob, "subscriptions", "alice")));
+  await assertFails(setDoc(doc(alice, "subscriptions", "alice"), {
+    status: "active",
+  }));
 
   const conversation = {
     conversationId: "conversation-a",

@@ -1,7 +1,11 @@
 import {
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   GoogleAuthProvider,
+  linkWithCredential,
+  linkWithPopup,
   sendPasswordResetEmail,
+  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -27,6 +31,9 @@ export function firebaseErrorMessage(error: unknown) {
     "auth/popup-blocked": "Allow popups to use Google sign-in.",
     "auth/too-many-requests": "Too many attempts. Please wait and try again.",
     "auth/network-request-failed": "Network error. Check your connection and try again.",
+    "auth/operation-not-allowed": "Guest sign-in is disabled in Firebase Authentication. Enable the Anonymous provider to use guest chat.",
+    "auth/admin-restricted-operation": "Guest sign-in is disabled in Firebase Authentication. Enable the Anonymous provider to use guest chat.",
+    "auth/credential-already-in-use": "This sign-in method belongs to another account. Your guest session is still separate.",
   };
 
   return messages[code] ?? (error instanceof Error ? error.message : "Firebase authentication failed.");
@@ -47,7 +54,13 @@ async function createProfile(user: User, name?: string) {
 
 export async function registerFirebaseUser(email: string, password: string, name: string) {
   const { auth } = createFirebaseClient();
-  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  const anonymousUser = auth.currentUser?.isAnonymous ? auth.currentUser : null;
+  const credential = anonymousUser
+    ? await linkWithCredential(
+        anonymousUser,
+        EmailAuthProvider.credential(email, password),
+      )
+    : await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(credential.user, { displayName: name });
   await createProfile(credential.user, name);
   return credential.user;
@@ -62,9 +75,20 @@ export async function loginFirebaseUser(email: string, password: string) {
 
 export async function loginFirebaseWithGoogle() {
   const { auth } = createFirebaseClient();
-  const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+  const anonymousUser = auth.currentUser?.isAnonymous ? auth.currentUser : null;
+  const provider = new GoogleAuthProvider();
+  const credential = anonymousUser
+    ? await linkWithPopup(anonymousUser, provider)
+    : await signInWithPopup(auth, provider);
   await createProfile(credential.user);
   return credential.user;
+}
+
+export async function loginFirebaseGuestUser() {
+  const { auth } = createFirebaseClient();
+  const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
+  await createProfile(user, user.isAnonymous ? "Guest" : undefined);
+  return user;
 }
 
 export async function sendFirebaseResetEmail(email: string) {

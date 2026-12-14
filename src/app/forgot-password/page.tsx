@@ -22,9 +22,10 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#05070d] px-5 text-slate-100">
-      <div className="w-full max-w-md">
-        <div className="mb-10 flex justify-center"><Logo /></div>
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#090B12] px-5 text-slate-100">
+      <div className="pointer-events-none absolute left-1/2 top-[-220px] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(118,87,255,.16),transparent_68%)] blur-2xl" />
+      <div className="relative w-full max-w-md">
+        <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="auth-card">
           <h1 className="text-2xl font-semibold text-white">Reset your password</h1>
           <p className="mt-2 text-sm text-slate-400">We’ll email you a secure reset link.</p>

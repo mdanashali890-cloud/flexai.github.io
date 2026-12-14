@@ -2,166 +2,165 @@
 
 import Link from "next/link";
 import {
-  ArrowRight,
-  BrainCircuit,
-  Check,
-  Code2,
-  Globe2,
-  Languages,
+  ArrowUp,
+  Image,
   Menu,
-  MessageSquareText,
-  ShieldCheck,
-  Sparkles,
+  MessageSquare,
+  Paperclip,
+  Plus,
+  Search,
+  Settings,
+  SquarePen,
   X,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
 
-const features = [
-  { icon: BrainCircuit, title: "Deep reasoning", text: "Thoughtful answers for complex questions, planning, and analysis." },
-  { icon: Languages, title: "Indian language fluent", text: "Natural support for Hindi, Gujarati, Bengali, Tamil, Telugu, and more." },
-  { icon: Code2, title: "Built for creators", text: "Write, debug, translate, summarize, and brainstorm in one workspace." },
-  { icon: ShieldCheck, title: "Private by design", text: "Your conversations are protected with authentication and row-level security." },
+const prompts = [
+  { title: "Analyze data", text: "Help me understand a dataset" },
+  { title: "Write anything", text: "Draft an email or document" },
+  { title: "Learn something", text: "Explain a topic step by step" },
+  { title: "Create an image", text: "Turn an idea into an image" },
 ];
 
 export function Landing() {
   const [open, setOpen] = useState(false);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#05070d] text-slate-100">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[#05070d]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Logo />
-          <nav className="hidden items-center gap-8 text-sm text-slate-300 md:flex" aria-label="Main navigation">
-            <a href="#features" className="transition hover:text-white">Features</a>
-            <a href="#preview" className="transition hover:text-white">Product</a>
-            <Link href="/pricing" className="transition hover:text-white">Pricing</Link>
-            <Link href="/login" className="transition hover:text-white">Sign in</Link>
-          </nav>
-          <div className="hidden md:block">
-            <Link href="/signup" className="button-primary">Try FLEX AI <ArrowRight size={16} /></Link>
-          </div>
-          <button onClick={() => setOpen(!open)} className="p-2 md:hidden" aria-label="Toggle navigation">
-            {open ? <X /> : <Menu />}
+    <main className="landing-app flex h-dvh min-h-0 w-full min-w-0 overflow-hidden bg-[#212121] text-[#ececec]">
+      <aside
+        className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col bg-[#171717] p-3 transition-transform duration-200 md:relative md:z-auto md:translate-x-0`}
+      >
+        <div className="flex h-12 items-center justify-between px-2">
+          <Logo compact />
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="rounded-lg p-2 text-slate-400 hover:bg-white/[0.06] hover:text-white md:hidden"
+            aria-label="Close menu"
+          >
+            <X size={18} />
           </button>
         </div>
-        {open && (
-          <div className="border-t border-white/5 px-5 py-5 md:hidden">
-            <div className="flex flex-col gap-4 text-slate-300">
-              <a href="#features" onClick={() => setOpen(false)}>Features</a>
-              <a href="#preview" onClick={() => setOpen(false)}>Product</a>
-              <Link href="/pricing">Pricing</Link>
-              <Link href="/login">Sign in</Link>
-              <Link href="/signup" className="button-primary w-fit">Try FLEX AI</Link>
-            </div>
-          </div>
-        )}
-      </header>
 
-      <section className="relative mx-auto flex min-h-[92vh] max-w-7xl items-center px-5 pb-24 pt-36 sm:px-8">
-        <div className="hero-glow" />
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-4 py-2 text-xs font-medium text-cyan-200">
-            <Sparkles size={14} /> A smarter way to think, create, and build
-          </div>
-          <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-7xl lg:text-8xl">
-            Think beyond.<br /><span className="gradient-text">Create without limits.</span>
-          </h1>
-          <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-slate-400 sm:text-xl">
-            FLEX AI is your intelligent workspace for ideas, answers, code, and creativity—built for the way you think.
-          </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link href="/signup" className="button-primary px-7 py-4 text-base">Start creating free <ArrowRight size={18} /></Link>
-            <a href="#preview" className="button-secondary px-7 py-4 text-base">Explore the product</a>
-          </div>
-          <div className="mt-8 flex flex-wrap justify-center gap-5 text-xs text-slate-500">
-            <span className="flex items-center gap-2"><Check size={14} className="text-cyan-300" /> No credit card</span>
-            <span className="flex items-center gap-2"><Check size={14} className="text-cyan-300" /> Private conversations</span>
-            <span className="flex items-center gap-2"><Check size={14} className="text-cyan-300" /> Indian language support</span>
-          </div>
+        <Link
+          href="/dashboard"
+          className="mt-2 flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-white/[0.06]"
+        >
+          <SquarePen size={17} />
+          New chat
+        </Link>
+
+        <nav className="mt-2 space-y-1" aria-label="Workspace">
+          <Link href="/search" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-slate-300 hover:bg-white/[0.06]">
+            <Search size={16} /> Search
+          </Link>
+          <Link href="/image" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-slate-300 hover:bg-white/[0.06]">
+            <Image size={16} /> Image
+          </Link>
+        </nav>
+
+        <div className="mt-6 px-3 text-xs text-slate-500">Recent</div>
+        <div className="mt-2 flex-1 space-y-1 overflow-y-auto">
+          {["FLEX AI welcome", "Website planning", "Business ideas"].map((chat) => (
+            <Link
+              key={chat}
+              href="/dashboard"
+              className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-300 hover:bg-white/[0.06]"
+            >
+              <MessageSquare size={15} className="shrink-0" />
+              <span className="truncate">{chat}</span>
+            </Link>
+          ))}
         </div>
-      </section>
 
-      <section id="preview" className="mx-auto max-w-7xl px-5 pb-32 sm:px-8">
-        <div className="product-frame">
-          <div className="flex h-11 items-center gap-2 border-b border-white/5 px-4">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-            <span className="ml-4 text-xs text-slate-600">FLEX AI workspace</span>
+        <Link
+          href="/settings"
+          className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-300 hover:bg-white/[0.06]"
+        >
+          <Settings size={17} /> Settings
+        </Link>
+      </aside>
+
+      {open && (
+        <button
+          type="button"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={() => setOpen(false)}
+          aria-label="Close menu"
+        />
+      )}
+
+      <section className="landing-workspace relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex h-14 w-full shrink-0 items-center justify-between gap-2 px-3 md:px-5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="rounded-lg p-2 text-slate-300 hover:bg-white/[0.06] md:hidden"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+            <span className="text-sm font-semibold">FLEX AI</span>
           </div>
-          <div className="grid min-h-[470px] md:grid-cols-[220px_1fr]">
-            <aside className="hidden border-r border-white/5 p-5 md:block">
-              <div className="mb-6 h-9 rounded-lg border border-white/10 bg-white/[.03]" />
-              {[1, 2, 3, 4].map((i) => <div key={i} className="mb-3 h-8 rounded-lg bg-white/[.025]" />)}
-            </aside>
-            <div className="flex flex-col items-center justify-center px-6 py-14">
-              <div className="mb-7 grid h-14 w-14 place-items-center rounded-2xl bg-cyan-400/10 text-cyan-300">
-                <Zap />
-              </div>
-              <h2 className="text-2xl font-medium text-white">What can we create today?</h2>
-              <div className="mt-8 grid w-full max-w-2xl gap-3 sm:grid-cols-2">
-                {["Explain a complex topic", "Write a launch idea", "Review my code", "Plan a study schedule"].map((text) => (
-                  <div key={text} className="rounded-xl border border-white/8 bg-white/[.025] p-4 text-sm text-slate-400">{text}</div>
+          <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/[0.06]">
+            Sign in
+          </Link>
+        </header>
+
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex min-h-full w-full min-w-0 max-w-[1120px] flex-col justify-start px-4 py-8 md:justify-center md:px-6">
+            <div className="text-center">
+              <h1 className="text-xl font-medium text-white md:text-2xl">What can I help with?</h1>
+
+              <div className="mx-auto mt-7 grid w-full max-w-[960px] grid-cols-1 gap-2 min-[520px]:grid-cols-2 min-[1200px]:grid-cols-4">
+                {prompts.map((prompt) => (
+                  <Link
+                    key={prompt.title}
+                    href="/dashboard"
+                    className="min-h-[82px] min-w-0 rounded-xl border border-white/[0.08] p-3 text-left hover:bg-white/[0.04]"
+                  >
+                    <span className="block text-sm font-medium">{prompt.title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-slate-400">{prompt.text}</span>
+                  </Link>
                 ))}
               </div>
-              <div className="mt-8 flex w-full max-w-2xl items-center rounded-2xl border border-cyan-400/20 bg-black/40 p-3">
-                <span className="px-2 text-sm text-slate-600">Ask FLEX anything…</span>
-                <span className="ml-auto grid h-9 w-9 place-items-center rounded-xl bg-cyan-400 text-slate-950"><ArrowRight size={17} /></span>
-              </div>
             </div>
+
           </div>
         </div>
-      </section>
 
-      <section id="features" className="border-y border-white/5 bg-white/[.015] py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="section-label">Designed for momentum</p>
-            <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">Everything you need to move from idea to outcome.</h2>
-          </div>
-          <div className="mt-16 grid gap-5 md:grid-cols-2">
-            {features.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="feature-card">
-                <div className="mb-6 grid h-11 w-11 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300"><Icon size={21} /></div>
-                <h3 className="text-xl font-medium text-white">{title}</h3>
-                <p className="mt-3 leading-7 text-slate-400">{text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-32 sm:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] border border-cyan-400/15 bg-gradient-to-br from-cyan-400/10 via-blue-500/5 to-transparent p-8 sm:p-14">
-          <div className="max-w-2xl">
-            <Globe2 className="text-cyan-300" size={30} />
-            <h2 className="mt-6 text-4xl font-semibold text-white">One assistant. Every language.</h2>
-            <p className="mt-5 text-lg leading-8 text-slate-400">
-              Converse naturally in English and major Indian languages—including Hinglish and Gujlish—with context that stays intact.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {["English", "हिंदी", "ગુજરાતી", "বাংলা", "मराठी", "தமிழ்", "తెలుగు", "ಕನ್ನಡ", "മലയാളം", "ਪੰਜਾਬੀ", "اردو"].map((lang) => (
-                <span key={lang} className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-slate-300">{lang}</span>
-              ))}
+        <div className="landing-composer w-full shrink-0 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 md:px-6">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <div className="rounded-[22px] border border-white/[0.11] bg-[#2f2f2f] p-2 shadow-[0_8px_30px_rgba(0,0,0,.18)] focus-within:border-white/[0.22]">
+                <div className="flex min-h-12 min-w-0 items-end gap-1">
+                  <Link href="/dashboard" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-300 hover:bg-white/[0.08]" aria-label="Add attachment">
+                    <Plus size={20} />
+                  </Link>
+                  <textarea
+                    rows={1}
+                    className="max-h-32 min-h-10 min-w-0 flex-1 resize-none border-0 bg-transparent px-2 py-[9px] text-[15px] leading-6 text-white outline-none placeholder:text-slate-400 focus-visible:ring-0"
+                    placeholder="Ask anything"
+                    aria-label="Message"
+                  />
+                  <Link href="/dashboard" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ececec] text-[#212121] hover:bg-white" aria-label="Send message">
+                    <ArrowUp size={18} />
+                  </Link>
+                </div>
+                <div className="flex min-w-0 items-center gap-1 px-1 pb-1">
+                  <Link href="/dashboard" className="flex h-8 items-center gap-2 rounded-full px-2 text-xs text-slate-300 hover:bg-white/[0.07]">
+                    <Paperclip size={14} /> Attach
+                  </Link>
+                  <Link href="/image" className="flex h-8 items-center gap-2 rounded-full px-2 text-xs text-slate-300 hover:bg-white/[0.07]">
+                    <Image size={14} /> Image
+                  </Link>
+                </div>
             </div>
+            <p className="mt-2 text-center text-[11px] text-slate-500">FLEX AI can make mistakes. Check important information.</p>
           </div>
-          <MessageSquareText className="absolute -bottom-16 -right-12 h-72 w-72 text-cyan-400/[.06]" />
         </div>
       </section>
-
-      <footer className="border-t border-white/5 px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <Logo />
-          <div className="flex flex-wrap gap-6 text-sm text-slate-500">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <Link href="/contact" className="hover:text-white">Contact</Link>
-          </div>
-          <p className="text-sm text-slate-600">© 2026 FLEX AI</p>
-        </div>
-      </footer>
     </main>
   );
 }

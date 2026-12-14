@@ -1,44 +1,23 @@
 import type { NextRequest } from "next/server";
-
-type FirebaseLookupResponse = {
-  users?: Array<{
-    localId?: string;
-    email?: string;
-    displayName?: string;
-    photoUrl?: string;
-  }>;
-};
+import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
 
 export type VerifiedFirebaseUser = {
   uid: string;
   email?: string;
   name?: string;
   photoURL?: string;
+  isAnonymous?: boolean;
 };
 
 export async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFirebaseUser | null> {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  if (!apiKey) return null;
-
   try {
-    const response = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-        cache: "no-store",
-      },
-    );
-    if (!response.ok) return null;
-    const data = (await response.json()) as FirebaseLookupResponse;
-    const user = data.users?.[0];
-    if (!user?.localId) return null;
+    const user = await getFirebaseAdminAuth().verifyIdToken(idToken, true);
     return {
-      uid: user.localId,
+      uid: user.uid,
       email: user.email,
-      name: user.displayName,
-      photoURL: user.photoUrl,
+      name: user.name,
+      photoURL: user.picture,
+      isAnonymous: user.firebase?.sign_in_provider === "anonymous",
     };
   } catch {
     return null;

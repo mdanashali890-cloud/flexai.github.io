@@ -18,7 +18,7 @@ export default async function FirebaseDashboardPage() {
       user={{
         uid: decoded.uid,
         email: decoded.email ?? "",
-        name: decoded.name ?? "",
+        name: decoded.name ?? (decoded.isAnonymous ? "Guest" : ""),
       }}
     />
   );

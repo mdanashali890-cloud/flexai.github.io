@@ -1,4 +1,4 @@
-export type Provider = "groq" | "openrouter" | "nvidia" | "ollama";
+export type Provider = "groq" | "nvidia";
 
 export type ProviderConfig = {
   apiKey?: string;
@@ -24,13 +24,6 @@ export const providerConfigs: Record<Provider, ProviderConfig> = {
     models: parseModels(process.env.GROQ_MODEL, process.env.GROQ_MODELS),
     visionModel: process.env.GROQ_VISION_MODEL,
   },
-  openrouter: {
-    apiKey: process.env.OPENROUTER_API_KEY,
-    endpoint: process.env.OPENROUTER_API_ENDPOINT ?? "https://openrouter.ai/api/v1/chat/completions",
-    model: process.env.OPENROUTER_MODEL ?? "openai/gpt-4o-mini",
-    models: parseModels(process.env.OPENROUTER_MODEL, process.env.OPENROUTER_MODELS),
-    visionModel: process.env.OPENROUTER_VISION_MODEL,
-  },
   nvidia: {
     apiKey: process.env.NVIDIA_API_KEY,
     endpoint: process.env.NVIDIA_API_ENDPOINT ?? "https://integrate.api.nvidia.com/v1/chat/completions",
@@ -38,15 +31,8 @@ export const providerConfigs: Record<Provider, ProviderConfig> = {
     models: parseModels(process.env.NVIDIA_MODEL, process.env.NVIDIA_MODELS),
     visionModel: process.env.NVIDIA_VISION_MODEL,
   },
-  ollama: {
-    apiKey: process.env.OLLAMA_API_KEY,
-    endpoint: process.env.OLLAMA_API_ENDPOINT ?? "http://localhost:11434/v1/chat/completions",
-    model: process.env.OLLAMA_MODEL ?? "llama3.2",
-    models: parseModels(process.env.OLLAMA_MODEL, process.env.OLLAMA_MODELS),
-    visionModel: process.env.OLLAMA_VISION_MODEL,
-  },
 };
 
 export function isProvider(value: unknown): value is Provider {
-  return typeof value === "string" && value in providerConfigs;
+  return typeof value === "string" && Object.hasOwn(providerConfigs, value);
 }

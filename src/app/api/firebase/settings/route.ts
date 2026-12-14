@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase/admin";
 import { verifyFirebaseRequest } from "@/lib/firebase/server-auth";
+import { isModeId } from "@/lib/ai/modes";
 
 const themePresets = ["midnight", "warm", "ocean", "aurora", "light", "system"];
-const providers = ["groq", "openrouter", "nvidia", "ollama"];
+const providers = ["groq", "nvidia"];
 const tones = ["balanced", "concise", "friendly", "professional", "creative"];
 
 function isText(value: unknown, maxLength: number) {
@@ -42,6 +43,10 @@ export async function POST(request: NextRequest) {
     !isText(settings.personalization.role, 160) ||
     !tones.includes(settings.personalization.tone) ||
     !isText(settings.personalization.instructions, 2000) ||
+    !settings.preferences ||
+    typeof settings.preferences !== "object" ||
+    Array.isArray(settings.preferences) ||
+    !isModeId(settings.preferences.defaultModeId) ||
     !profile ||
     typeof profile !== "object" ||
     !isText(profile.name, 100) ||
@@ -60,5 +65,27 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Firebase settings save failed", error);
     return NextResponse.json({ error: "Unable to save settings." }, { status: 503 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  const decoded = await verifyFirebaseRequest(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  if (!isModeId(body?.defaultModeId)) {
+    return NextResponse.json({ error: "Invalid AI mode." }, { status: 400 });
+  }
+
+  try {
+    await getFirebaseAdminFirestore()
+      .doc(`user_settings/${decoded.uid}`)
+      .update({ "preferences.defaultModeId": body.defaultModeId });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Default AI mode save failed", error);
+    return NextResponse.json({ error: "Unable to save the default AI mode." }, { status: 503 });
   }
 }

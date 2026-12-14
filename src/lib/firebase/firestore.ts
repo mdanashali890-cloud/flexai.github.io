@@ -15,13 +15,16 @@ import {
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { ChatMessage, Conversation } from "@/lib/types";
+import { getDefaultModeId, isModeId, type ModeId } from "@/lib/ai/modes";
+import { readRecommendations } from "@/lib/ai/recommendations";
 
 export type FirebaseSettings = {
   theme: "dark" | "light";
   themeMode: "dark" | "light" | "system";
   themePreset: "midnight" | "warm" | "ocean" | "aurora" | "light" | "system";
   language: string;
-  defaultProvider: "groq" | "openrouter" | "nvidia" | "ollama";
+  defaultModeId: ModeId;
+  defaultProvider: "groq" | "nvidia";
   defaultModel: string;
   voiceEnabled: boolean;
   memoryEnabled: boolean;
@@ -63,7 +66,7 @@ export async function ensureFirebaseProfile(db: Firestore, user: User, name?: st
       themeMode: "dark",
       themePreset: "midnight",
       language: "English",
-      defaultProvider: "groq",
+      defaultProvider: "nvidia",
       defaultModel: "",
       voiceEnabled: true,
       memoryEnabled: true,
@@ -74,7 +77,7 @@ export async function ensureFirebaseProfile(db: Firestore, user: User, name?: st
         tone: "balanced",
         instructions: "",
       },
-      preferences: {},
+      preferences: { defaultModeId: getDefaultModeId() },
     });
   }
 }
@@ -96,12 +99,10 @@ export async function getFirebaseSettings(db: Firestore, uid: string): Promise<F
         ? data.themePreset
         : "midnight",
     language: typeof data?.language === "string" ? data.language : "English",
-    defaultProvider:
-      data?.defaultProvider === "openrouter" ||
-      data?.defaultProvider === "nvidia" ||
-      data?.defaultProvider === "ollama"
-        ? data.defaultProvider
-        : "groq",
+    defaultModeId: isModeId(data?.preferences?.defaultModeId)
+      ? data.preferences.defaultModeId
+      : getDefaultModeId(),
+    defaultProvider: data?.defaultProvider === "groq" ? "groq" : "nvidia",
     defaultModel: typeof data?.defaultModel === "string" ? data.defaultModel : "",
     voiceEnabled: data?.voiceEnabled !== false,
     memoryEnabled: data?.memoryEnabled !== false,
@@ -151,7 +152,14 @@ export async function saveFirebaseSettings(
   uid: string,
   settings: FirebaseSettings,
 ) {
-  await setDoc(doc(db, "user_settings", uid), settings, { merge: true });
+  const { defaultModeId, ...persistedSettings } = settings;
+  await setDoc(doc(db, "user_settings", uid), {
+    ...persistedSettings,
+    preferences: {
+      ...settings.preferences,
+      defaultModeId,
+    },
+  }, { merge: true });
 }
 
 function timestampToIso(value: unknown) {
@@ -169,11 +177,18 @@ export async function listFirebaseConversations(db: Firestore, uid: string): Pro
       id: item.id,
       title: String(item.data().title ?? "New conversation"),
       updated_at: timestampToIso(item.data().updatedAt),
+      modeId: isModeId(item.data().modeId)
+        ? item.data().modeId
+        : getDefaultModeId(),
     }))
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
-export async function createFirebaseConversation(db: Firestore, uid: string, title: string) {
+export async function createFirebaseConversation(
+  db: Firestore,
+  uid: string,
+  title: string,
+) {
   const ref = doc(collection(db, "conversations"));
   await setDoc(ref, {
     conversationId: ref.id,
@@ -194,6 +209,7 @@ export async function loadFirebaseMessages(db: Firestore, conversationId: string
   );
   return snapshot.docs.map((item) => {
     const data = item.data();
+    const recommendations = readRecommendations(data.recommendations);
     return {
       id: item.id,
       role: data.role === "assistant" ? "assistant" : "user",
@@ -201,6 +217,7 @@ export async function loadFirebaseMessages(db: Firestore, conversationId: string
       created_at: timestampToIso(data.createdAt),
       model: typeof data.model === "string" ? data.model : undefined,
       provider: typeof data.provider === "string" ? data.provider : undefined,
+      recommendations: recommendations.length ? recommendations : undefined,
     };
   });
 }

@@ -1,3 +1,6 @@
+import type { ModeId } from "@/lib/ai/modes";
+import type { NextStepRecommendation } from "@/lib/ai/recommendations";
+
 export type ChatMessage = {
   id?: string;
   role: "user" | "assistant";
@@ -6,6 +9,7 @@ export type ChatMessage = {
   model?: string;
   provider?: string;
   attachments?: AttachmentMetadata[];
+  recommendations?: NextStepRecommendation[];
 };
 
 export type AttachmentMetadata = {
@@ -23,6 +27,7 @@ export type Conversation = {
   id: string;
   title: string;
   updated_at: string;
+  modeId: ModeId;
 };
 
 export type UserPreferences = {

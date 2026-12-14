@@ -17,6 +17,7 @@ import {
 } from "@/lib/firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { Logo } from "@/components/logo";
+import { getDefaultModeId, type ModeId } from "@/lib/ai/modes";
 
 type Props = {
   email: string;
@@ -36,13 +37,13 @@ export function Profile({ email, name, uid, photoURL = "" }: Props) {
   const [themePreset, setThemePreset] = useState<ThemePreset>("midnight");
   const [displayName, setDisplayName] = useState(name || "FLEX user");
   const [profilePhotoURL, setProfilePhotoURL] = useState(photoURL);
-  const [defaultProvider, setDefaultProvider] = useState<
-    "groq" | "openrouter" | "nvidia" | "ollama"
-  >("groq");
+  const [defaultModeId, setDefaultModeId] = useState<ModeId>(getDefaultModeId());
+  const [defaultProvider, setDefaultProvider] = useState<"groq" | "nvidia">("nvidia");
   const [defaultModel, setDefaultModel] = useState("");
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [memoryEnabled, setMemoryEnabled] = useState(true);
   const [memoryEntries, setMemoryEntries] = useState<string[]>([]);
+  const [preferences, setPreferences] = useState<Record<string, boolean | string>>({});
   const [memoryEntry, setMemoryEntry] = useState("");
   const [nickname, setNickname] = useState("");
   const [role, setRole] = useState("");
@@ -50,17 +51,33 @@ export function Profile({ email, name, uid, photoURL = "" }: Props) {
   const [instructions, setInstructions] = useState("");
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
   const [message, setMessage] = useState("");
+  const [usage, setUsage] = useState<{
+    plan: "free" | "premium";
+    dailyMessages: number;
+    dailyLimit: number;
+    remaining: number;
+    resetAt: string;
+  } | null>(null);
+
+  useEffect(() => {
+    void fetch("/api/usage")
+      .then((response) => response.ok ? response.json() : null)
+      .then((status) => setUsage(status))
+      .catch(() => setUsage(null));
+  }, []);
 
   useEffect(() => {
     void getFirebaseSettings(firebase.db, uid).then((settings) => {
       setPreferredLanguage(settings.language);
       setThemeMode(settings.themeMode);
       setThemePreset(settings.themePreset);
+      setDefaultModeId(settings.defaultModeId);
       setDefaultProvider(settings.defaultProvider);
       setDefaultModel(settings.defaultModel);
       setVoiceEnabled(settings.voiceEnabled);
       setMemoryEnabled(settings.memoryEnabled);
       setMemoryEntries(settings.memoryEntries);
+      setPreferences(settings.preferences);
       setNickname(settings.personalization.nickname);
       setRole(settings.personalization.role);
       setTone(settings.personalization.tone);
@@ -108,7 +125,7 @@ export function Profile({ email, name, uid, photoURL = "" }: Props) {
               tone,
               instructions,
             },
-            preferences: {},
+            preferences: { ...preferences, defaultModeId },
           },
           profile: {
             name: displayName.trim(),
@@ -183,6 +200,29 @@ export function Profile({ email, name, uid, photoURL = "" }: Props) {
         {settingsTab === "account" && (
         <section className="settings-card mt-5">
           <h2 className="text-lg font-medium text-white">Account</h2>
+          {usage && (
+            <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-400/[.03] p-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-white">
+                    {usage.plan === "premium" ? "Premium plan" : "Free plan"}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {usage.dailyMessages}/{usage.dailyLimit} messages used today
+                  </p>
+                </div>
+                <Link href="/pricing" className="button-secondary px-3 py-2 text-xs">
+                  View plans
+                </Link>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/5">
+                <div
+                  className="h-full rounded-full bg-cyan-400"
+                  style={{ width: `${Math.min(100, (usage.dailyMessages / usage.dailyLimit) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <label className="text-sm text-slate-400">Name<input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="auth-input mt-2" /></label>
             <label className="text-sm text-slate-400">Email<input disabled value={email} className="auth-input mt-2 disabled:opacity-60" /></label>
@@ -226,7 +266,7 @@ export function Profile({ email, name, uid, photoURL = "" }: Props) {
               </div>
             </div>
             <label className="text-sm text-slate-400">Default provider
-              <select value={defaultProvider} onChange={(e) => setDefaultProvider(e.target.value as "groq" | "openrouter" | "nvidia" | "ollama")} className="auth-input mt-2"><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="nvidia">NVIDIA</option><option value="ollama">Ollama</option></select>
+              <select value={defaultProvider} onChange={(e) => setDefaultProvider(e.target.value as "groq" | "nvidia")} className="auth-input mt-2"><option value="groq">Groq</option><option value="nvidia">NVIDIA</option></select>
             </label>
             <label className="text-sm text-slate-400">Default model (optional)
               <input value={defaultModel} onChange={(e) => setDefaultModel(e.target.value)} className="auth-input mt-2" placeholder="Server-configured model" />

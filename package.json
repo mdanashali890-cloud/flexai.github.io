@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:firestore": "firebase emulators:exec --only firestore --project flex-ai12 \"node tests/firestore.rules.test.mjs\""
+    "test:firestore": "firebase emulators:exec --only firestore --project flex-ai12 \"node tests/firestore.rules.test.mjs\"",
+    "check": "npm run lint && npx tsc --noEmit && npm run build",
+    "firebase:deploy:rules": "firebase deploy --only firestore:rules,storage --project flex-ai12"
   },
   "dependencies": {
     "firebase": "^13.5.0",

@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase/admin";
+import {
+  getFirebaseAdminAuth,
+  getFirebaseAdminFirestore,
+  getFirebaseAdminStorage,
+} from "@/lib/firebase/admin";
 import { verifyFirebaseRequest } from "@/lib/firebase/server-auth";
 
 export async function DELETE(request: NextRequest) {
@@ -21,7 +25,15 @@ export async function DELETE(request: NextRequest) {
     await Promise.all([
       db.doc(`users/${decoded.uid}`).delete(),
       db.doc(`user_settings/${decoded.uid}`).delete(),
+      db.doc(`usage_limits/${decoded.uid}`).delete(),
+      db.doc(`subscriptions/${decoded.uid}`).delete(),
     ]);
+    try {
+      const bucket = getFirebaseAdminStorage().bucket();
+      await bucket.deleteFiles({ prefix: `users/${decoded.uid}/` });
+    } catch (error) {
+      console.warn("Firebase Storage cleanup failed", error);
+    }
     await getFirebaseAdminAuth().deleteUser(decoded.uid);
 
     const response = NextResponse.json({ ok: true });

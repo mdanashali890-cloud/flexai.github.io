@@ -31,3 +31,8 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  - variable: PREMIUM_DAILY_MESSAGE_LIMIT
+    value: "100"
+    availability:
+      - BUILD
+      - RUNTIME

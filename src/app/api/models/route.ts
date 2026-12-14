@@ -8,9 +8,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
-  return NextResponse.json(
-    Object.fromEntries(
-      Object.entries(providerConfigs).map(([provider, config]) => [
+  const available = Object.fromEntries(
+    Object.entries(providerConfigs)
+      .filter(([, config]) => Boolean(config.apiKey))
+      .map(([provider, config]) => [
         provider,
         {
           defaultModel: config.model,
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
           visionAvailable: Boolean(config.visionModel),
         },
       ]),
-    ),
   );
+
+  return NextResponse.json(available);
 }

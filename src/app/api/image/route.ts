@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
     if (usage.dailyMessages >= usage.dailyLimit) {
       return NextResponse.json({
         error: "Daily usage limit reached. Try again tomorrow.",
+        resetAt: usage.resetAt,
       }, { status: 429 });
     }
   } catch (error) {
